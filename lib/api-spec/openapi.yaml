@@ -1,15 +1,23 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: UiPath Study Tracker API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: topics
+    description: Roadmap topics and modules
+  - name: study-logs
+    description: Daily study hour logs
+  - name: notes
+    description: Module notes
+  - name: progress
+    description: Progress summary and stats
+
 paths:
   /healthz:
     get:
@@ -24,6 +32,210 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /topics:
+    get:
+      operationId: listTopics
+      tags: [topics]
+      summary: List all roadmap topics
+      responses:
+        "200":
+          description: List of topics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Topic"
+    post:
+      operationId: createTopic
+      tags: [topics]
+      summary: Create a new topic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TopicInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Topic"
+
+  /topics/{id}:
+    patch:
+      operationId: updateTopic
+      tags: [topics]
+      summary: Update a topic (mark complete, edit details)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TopicUpdate"
+      responses:
+        "200":
+          description: Updated topic
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Topic"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteTopic
+      tags: [topics]
+      summary: Delete a topic
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /study-logs:
+    get:
+      operationId: listStudyLogs
+      tags: [study-logs]
+      summary: List study hour logs
+      responses:
+        "200":
+          description: List of study logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StudyLog"
+    post:
+      operationId: createStudyLog
+      tags: [study-logs]
+      summary: Log study hours for a date
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudyLogInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudyLog"
+
+  /study-logs/{id}:
+    patch:
+      operationId: updateStudyLog
+      tags: [study-logs]
+      summary: Update a study log entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudyLogUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudyLog"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteStudyLog
+      tags: [study-logs]
+      summary: Delete a study log
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /notes/{topicId}:
+    get:
+      operationId: getNote
+      tags: [notes]
+      summary: Get notes for a topic
+      parameters:
+        - name: topicId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Note for topic
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Note"
+        "404":
+          description: Not found
+    put:
+      operationId: upsertNote
+      tags: [notes]
+      summary: Save or update notes for a topic
+      parameters:
+        - name: topicId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteInput"
+      responses:
+        "200":
+          description: Saved note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Note"
+
+  /progress:
+    get:
+      operationId: getProgress
+      tags: [progress]
+      summary: Get overall progress summary and stats
+      responses:
+        "200":
+          description: Progress summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +246,149 @@ components:
       required:
         - status
 
+    Topic:
+      type: object
+      required: [id, title, phase, orderIndex, completed, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        phase:
+          type: string
+          description: "Phase name: Basic, Intermediate, Advanced, AI Agentic"
+        orderIndex:
+          type: integer
+        completed:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    TopicInput:
+      type: object
+      required: [title, phase, orderIndex]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        phase:
+          type: string
+        orderIndex:
+          type: integer
+
+    TopicUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        phase:
+          type: string
+        orderIndex:
+          type: integer
+        completed:
+          type: boolean
+
+    StudyLog:
+      type: object
+      required: [id, date, hours, createdAt]
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+          format: date
+        hours:
+          type: number
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    StudyLogInput:
+      type: object
+      required: [date, hours]
+      properties:
+        date:
+          type: string
+          format: date
+        hours:
+          type: number
+          minimum: 0
+        notes:
+          type: string
+
+    StudyLogUpdate:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        hours:
+          type: number
+          minimum: 0
+        notes:
+          type: string
+
+    Note:
+      type: object
+      required: [id, topicId, content, updatedAt]
+      properties:
+        id:
+          type: integer
+        topicId:
+          type: integer
+        content:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+
+    NoteInput:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+
+    ProgressSummary:
+      type: object
+      required: [totalTopics, completedTopics, overallPercent, phaseBreakdown, totalStudyHours, weeklyHours, streakDays]
+      properties:
+        totalTopics:
+          type: integer
+        completedTopics:
+          type: integer
+        overallPercent:
+          type: number
+        phaseBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/PhaseProgress"
+        totalStudyHours:
+          type: number
+        weeklyHours:
+          type: number
+        streakDays:
+          type: integer
+
+    PhaseProgress:
+      type: object
+      required: [phase, total, completed, percent]
+      properties:
+        phase:
+          type: string
+        total:
+          type: integer
+        completed:
+          type: integer
+        percent:
+          type: number
