@@ -179,6 +179,69 @@ export const UpsertNoteResponse = zod.object({
 
 
 /**
+ * @summary List all SQL topics with their problems
+ */
+export const ListSqlTopicsResponseItem = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "description": zod.string().nullish(),
+  "level": zod.string(),
+  "orderIndex": zod.number(),
+  "createdAt": zod.coerce.date(),
+  "problems": zod.array(zod.object({
+  "id": zod.number(),
+  "sqlTopicId": zod.number(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "difficulty": zod.string().describe('Easy, Medium, Hard'),
+  "hint": zod.string().nullish(),
+  "solved": zod.boolean(),
+  "createdAt": zod.coerce.date()
+}))
+})
+export const ListSqlTopicsResponse = zod.array(ListSqlTopicsResponseItem)
+
+
+/**
+ * @summary Update a SQL problem (mark solved/unsolved)
+ */
+export const UpdateSqlProblemParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateSqlProblemBody = zod.object({
+  "solved": zod.boolean().optional()
+})
+
+export const UpdateSqlProblemResponse = zod.object({
+  "id": zod.number(),
+  "sqlTopicId": zod.number(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "difficulty": zod.string().describe('Easy, Medium, Hard'),
+  "hint": zod.string().nullish(),
+  "solved": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Get SQL practice progress summary
+ */
+export const GetSqlProgressResponse = zod.object({
+  "totalProblems": zod.number(),
+  "solvedProblems": zod.number(),
+  "percent": zod.number(),
+  "byLevel": zod.array(zod.object({
+  "level": zod.string(),
+  "total": zod.number(),
+  "solved": zod.number(),
+  "percent": zod.number()
+}))
+})
+
+
+/**
  * @summary Get overall progress summary and stats
  */
 export const GetProgressResponse = zod.object({

@@ -89,3 +89,56 @@ export interface ProgressSummary {
   streakDays: number;
 }
 
+export interface SqlProblem {
+  id: number;
+  sqlTopicId: number;
+  title: string;
+  description: string;
+  /** Easy, Medium, Hard */
+  difficulty: string;
+  /** @nullable */
+  hint?: string | null;
+  solved: boolean;
+  createdAt: string;
+}
+
+export interface SqlTopicWithProblems {
+  id: number;
+  title: string;
+  /** @nullable */
+  description?: string | null;
+  level: string;
+  orderIndex: number;
+  createdAt: string;
+  problems: SqlProblem[];
+}
+
+export interface SqlTopic {
+  id: number;
+  title: string;
+  /** @nullable */
+  description?: string | null;
+  /** Basic, Intermediate, Advanced */
+  level: string;
+  orderIndex: number;
+  createdAt: string;
+}
+
+export interface SqlProblemUpdate {
+  solved?: boolean;
+}
+
+export type SqlProgressSummaryByLevelItem = {
+  level: string;
+  total: number;
+  solved: number;
+  percent: number;
+};
+
+export interface SqlProgressSummary {
+  totalProblems: number;
+  solvedProblems: number;
+  percent: number;
+  byLevel: SqlProgressSummaryByLevelItem[];
+}
+

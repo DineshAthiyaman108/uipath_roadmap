@@ -17,6 +17,10 @@ tags:
     description: Module notes
   - name: progress
     description: Progress summary and stats
+  - name: sql-topics
+    description: SQL learning topics
+  - name: sql-problems
+    description: SQL practice problems
 
 paths:
   /healthz:
@@ -223,6 +227,61 @@ paths:
               schema:
                 $ref: "#/components/schemas/Note"
 
+  /sql-topics:
+    get:
+      operationId: listSqlTopics
+      tags: [sql-topics]
+      summary: List all SQL topics with their problems
+      responses:
+        "200":
+          description: List of SQL topics with problems
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SqlTopicWithProblems"
+
+  /sql-problems/{id}:
+    patch:
+      operationId: updateSqlProblem
+      tags: [sql-problems]
+      summary: Update a SQL problem (mark solved/unsolved)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SqlProblemUpdate"
+      responses:
+        "200":
+          description: Updated problem
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SqlProblem"
+        "404":
+          description: Not found
+
+  /sql-progress:
+    get:
+      operationId: getSqlProgress
+      tags: [sql-problems]
+      summary: Get SQL practice progress summary
+      responses:
+        "200":
+          description: SQL progress summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SqlProgressSummary"
+
   /progress:
     get:
       operationId: getProgress
@@ -392,3 +451,98 @@ components:
           type: integer
         percent:
           type: number
+
+    SqlTopicWithProblems:
+      type: object
+      required: [id, title, level, orderIndex, createdAt, problems]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        level:
+          type: string
+        orderIndex:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        problems:
+          type: array
+          items:
+            $ref: "#/components/schemas/SqlProblem"
+
+    SqlTopic:
+      type: object
+      required: [id, title, level, orderIndex, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        level:
+          type: string
+          description: "Basic, Intermediate, Advanced"
+        orderIndex:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    SqlProblem:
+      type: object
+      required: [id, sqlTopicId, title, description, difficulty, solved, createdAt]
+      properties:
+        id:
+          type: integer
+        sqlTopicId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        difficulty:
+          type: string
+          description: "Easy, Medium, Hard"
+        hint:
+          type: ["string", "null"]
+        solved:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    SqlProblemUpdate:
+      type: object
+      properties:
+        solved:
+          type: boolean
+
+    SqlProgressSummary:
+      type: object
+      required: [totalProblems, solvedProblems, percent, byLevel]
+      properties:
+        totalProblems:
+          type: integer
+        solvedProblems:
+          type: integer
+        percent:
+          type: number
+        byLevel:
+          type: array
+          items:
+            type: object
+            required: [level, total, solved, percent]
+            properties:
+              level:
+                type: string
+              total:
+                type: integer
+              solved:
+                type: integer
+              percent:
+                type: number

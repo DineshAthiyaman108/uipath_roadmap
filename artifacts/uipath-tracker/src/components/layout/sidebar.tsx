@@ -4,7 +4,9 @@ import {
   Map, 
   Clock, 
   BookOpen,
-  Bot
+  Bot,
+  Library,
+  Database
 } from "lucide-react";
 
 export function Sidebar() {
@@ -15,6 +17,8 @@ export function Sidebar() {
     { href: "/roadmap", label: "Roadmap", icon: Map },
     { href: "/study-log", label: "Study Log", icon: Clock },
     { href: "/notes", label: "Notes", icon: BookOpen },
+    { href: "/references", label: "References", icon: Library },
+    { href: "/sql", label: "SQL Practice", icon: Database },
   ];
 
   return (

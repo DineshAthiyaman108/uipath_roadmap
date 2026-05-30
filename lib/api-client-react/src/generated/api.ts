@@ -24,6 +24,10 @@ import type {
   Note,
   NoteInput,
   ProgressSummary,
+  SqlProblem,
+  SqlProblemUpdate,
+  SqlProgressSummary,
+  SqlTopicWithProblems,
   StudyLog,
   StudyLogInput,
   StudyLogUpdate,
@@ -850,6 +854,232 @@ export const useUpsertNote = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getUpsertNoteMutationOptions(options));
     }
+
+export const getListSqlTopicsUrl = () => {
+
+
+
+
+  return `/api/sql-topics`
+}
+
+/**
+ * @summary List all SQL topics with their problems
+ */
+export const listSqlTopics = async ( options?: RequestInit): Promise<SqlTopicWithProblems[]> => {
+
+  return customFetch<SqlTopicWithProblems[]>(getListSqlTopicsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListSqlTopicsQueryKey = () => {
+    return [
+    `/api/sql-topics`
+    ] as const;
+    }
+
+
+export const getListSqlTopicsQueryOptions = <TData = Awaited<ReturnType<typeof listSqlTopics>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listSqlTopics>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListSqlTopicsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listSqlTopics>>> = ({ signal }) => listSqlTopics({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listSqlTopics>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListSqlTopicsQueryResult = NonNullable<Awaited<ReturnType<typeof listSqlTopics>>>
+export type ListSqlTopicsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all SQL topics with their problems
+ */
+
+export function useListSqlTopics<TData = Awaited<ReturnType<typeof listSqlTopics>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listSqlTopics>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListSqlTopicsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpdateSqlProblemUrl = (id: number,) => {
+
+
+
+
+  return `/api/sql-problems/${id}`
+}
+
+/**
+ * @summary Update a SQL problem (mark solved/unsolved)
+ */
+export const updateSqlProblem = async (id: number,
+    sqlProblemUpdate: SqlProblemUpdate, options?: RequestInit): Promise<SqlProblem> => {
+
+  return customFetch<SqlProblem>(getUpdateSqlProblemUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      sqlProblemUpdate,)
+  }
+);}
+
+
+
+
+export const getUpdateSqlProblemMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSqlProblem>>, TError,{id: number;data: BodyType<SqlProblemUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateSqlProblem>>, TError,{id: number;data: BodyType<SqlProblemUpdate>}, TContext> => {
+
+const mutationKey = ['updateSqlProblem'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateSqlProblem>>, {id: number;data: BodyType<SqlProblemUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateSqlProblem(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateSqlProblemMutationResult = NonNullable<Awaited<ReturnType<typeof updateSqlProblem>>>
+    export type UpdateSqlProblemMutationBody = BodyType<SqlProblemUpdate>
+    export type UpdateSqlProblemMutationError = ErrorType<void>
+
+    /**
+ * @summary Update a SQL problem (mark solved/unsolved)
+ */
+export const useUpdateSqlProblem = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSqlProblem>>, TError,{id: number;data: BodyType<SqlProblemUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateSqlProblem>>,
+        TError,
+        {id: number;data: BodyType<SqlProblemUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateSqlProblemMutationOptions(options));
+    }
+
+export const getGetSqlProgressUrl = () => {
+
+
+
+
+  return `/api/sql-progress`
+}
+
+/**
+ * @summary Get SQL practice progress summary
+ */
+export const getSqlProgress = async ( options?: RequestInit): Promise<SqlProgressSummary> => {
+
+  return customFetch<SqlProgressSummary>(getGetSqlProgressUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSqlProgressQueryKey = () => {
+    return [
+    `/api/sql-progress`
+    ] as const;
+    }
+
+
+export const getGetSqlProgressQueryOptions = <TData = Awaited<ReturnType<typeof getSqlProgress>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSqlProgress>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSqlProgressQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSqlProgress>>> = ({ signal }) => getSqlProgress({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSqlProgress>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSqlProgressQueryResult = NonNullable<Awaited<ReturnType<typeof getSqlProgress>>>
+export type GetSqlProgressQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get SQL practice progress summary
+ */
+
+export function useGetSqlProgress<TData = Awaited<ReturnType<typeof getSqlProgress>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSqlProgress>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSqlProgressQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 
 export const getGetProgressUrl = () => {
 
