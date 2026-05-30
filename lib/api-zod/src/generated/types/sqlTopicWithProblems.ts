@@ -14,6 +14,7 @@ export interface SqlTopicWithProblems {
   description?: string | null;
   level: string;
   orderIndex: number;
+  learned: boolean;
   createdAt: Date;
   problems: SqlProblem[];
 }

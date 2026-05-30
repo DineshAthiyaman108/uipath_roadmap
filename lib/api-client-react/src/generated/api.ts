@@ -23,10 +23,15 @@ import type {
   HealthStatus,
   Note,
   NoteInput,
+  PracticeProject,
+  PracticeProjectUpdate,
   ProgressSummary,
+  SqlNote,
+  SqlNoteInput,
   SqlProblem,
   SqlProblemUpdate,
   SqlProgressSummary,
+  SqlTopicUpdate,
   SqlTopicWithProblems,
   StudyLog,
   StudyLogInput,
@@ -855,6 +860,155 @@ export const useUpsertNote = <TError = ErrorType<unknown>,
       return useMutation(getUpsertNoteMutationOptions(options));
     }
 
+export const getListPracticeProjectsUrl = () => {
+
+
+
+
+  return `/api/practice-projects`
+}
+
+/**
+ * @summary List all practice projects
+ */
+export const listPracticeProjects = async ( options?: RequestInit): Promise<PracticeProject[]> => {
+
+  return customFetch<PracticeProject[]>(getListPracticeProjectsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPracticeProjectsQueryKey = () => {
+    return [
+    `/api/practice-projects`
+    ] as const;
+    }
+
+
+export const getListPracticeProjectsQueryOptions = <TData = Awaited<ReturnType<typeof listPracticeProjects>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPracticeProjects>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPracticeProjectsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPracticeProjects>>> = ({ signal }) => listPracticeProjects({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPracticeProjects>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPracticeProjectsQueryResult = NonNullable<Awaited<ReturnType<typeof listPracticeProjects>>>
+export type ListPracticeProjectsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all practice projects
+ */
+
+export function useListPracticeProjects<TData = Awaited<ReturnType<typeof listPracticeProjects>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPracticeProjects>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPracticeProjectsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpdatePracticeProjectUrl = (id: number,) => {
+
+
+
+
+  return `/api/practice-projects/${id}`
+}
+
+/**
+ * @summary Update a practice project (mark complete)
+ */
+export const updatePracticeProject = async (id: number,
+    practiceProjectUpdate: PracticeProjectUpdate, options?: RequestInit): Promise<PracticeProject> => {
+
+  return customFetch<PracticeProject>(getUpdatePracticeProjectUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      practiceProjectUpdate,)
+  }
+);}
+
+
+
+
+export const getUpdatePracticeProjectMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePracticeProject>>, TError,{id: number;data: BodyType<PracticeProjectUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updatePracticeProject>>, TError,{id: number;data: BodyType<PracticeProjectUpdate>}, TContext> => {
+
+const mutationKey = ['updatePracticeProject'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePracticeProject>>, {id: number;data: BodyType<PracticeProjectUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updatePracticeProject(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdatePracticeProjectMutationResult = NonNullable<Awaited<ReturnType<typeof updatePracticeProject>>>
+    export type UpdatePracticeProjectMutationBody = BodyType<PracticeProjectUpdate>
+    export type UpdatePracticeProjectMutationError = ErrorType<void>
+
+    /**
+ * @summary Update a practice project (mark complete)
+ */
+export const useUpdatePracticeProject = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePracticeProject>>, TError,{id: number;data: BodyType<PracticeProjectUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updatePracticeProject>>,
+        TError,
+        {id: number;data: BodyType<PracticeProjectUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdatePracticeProjectMutationOptions(options));
+    }
+
 export const getListSqlTopicsUrl = () => {
 
 
@@ -931,6 +1085,227 @@ export function useListSqlTopics<TData = Awaited<ReturnType<typeof listSqlTopics
 
 
 
+
+export const getUpdateSqlTopicUrl = (id: number,) => {
+
+
+
+
+  return `/api/sql-topics/${id}`
+}
+
+/**
+ * @summary Update a SQL topic (mark learned)
+ */
+export const updateSqlTopic = async (id: number,
+    sqlTopicUpdate: SqlTopicUpdate, options?: RequestInit): Promise<SqlTopicWithProblems> => {
+
+  return customFetch<SqlTopicWithProblems>(getUpdateSqlTopicUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      sqlTopicUpdate,)
+  }
+);}
+
+
+
+
+export const getUpdateSqlTopicMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSqlTopic>>, TError,{id: number;data: BodyType<SqlTopicUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateSqlTopic>>, TError,{id: number;data: BodyType<SqlTopicUpdate>}, TContext> => {
+
+const mutationKey = ['updateSqlTopic'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateSqlTopic>>, {id: number;data: BodyType<SqlTopicUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateSqlTopic(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateSqlTopicMutationResult = NonNullable<Awaited<ReturnType<typeof updateSqlTopic>>>
+    export type UpdateSqlTopicMutationBody = BodyType<SqlTopicUpdate>
+    export type UpdateSqlTopicMutationError = ErrorType<void>
+
+    /**
+ * @summary Update a SQL topic (mark learned)
+ */
+export const useUpdateSqlTopic = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSqlTopic>>, TError,{id: number;data: BodyType<SqlTopicUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateSqlTopic>>,
+        TError,
+        {id: number;data: BodyType<SqlTopicUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateSqlTopicMutationOptions(options));
+    }
+
+export const getGetSqlNoteUrl = (sqlTopicId: number,) => {
+
+
+
+
+  return `/api/sql-notes/${sqlTopicId}`
+}
+
+/**
+ * @summary Get study notes for a SQL topic
+ */
+export const getSqlNote = async (sqlTopicId: number, options?: RequestInit): Promise<SqlNote> => {
+
+  return customFetch<SqlNote>(getGetSqlNoteUrl(sqlTopicId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSqlNoteQueryKey = (sqlTopicId: number,) => {
+    return [
+    `/api/sql-notes/${sqlTopicId}`
+    ] as const;
+    }
+
+
+export const getGetSqlNoteQueryOptions = <TData = Awaited<ReturnType<typeof getSqlNote>>, TError = ErrorType<void>>(sqlTopicId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSqlNote>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSqlNoteQueryKey(sqlTopicId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSqlNote>>> = ({ signal }) => getSqlNote(sqlTopicId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(sqlTopicId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSqlNote>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSqlNoteQueryResult = NonNullable<Awaited<ReturnType<typeof getSqlNote>>>
+export type GetSqlNoteQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get study notes for a SQL topic
+ */
+
+export function useGetSqlNote<TData = Awaited<ReturnType<typeof getSqlNote>>, TError = ErrorType<void>>(
+ sqlTopicId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSqlNote>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSqlNoteQueryOptions(sqlTopicId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpsertSqlNoteUrl = (sqlTopicId: number,) => {
+
+
+
+
+  return `/api/sql-notes/${sqlTopicId}`
+}
+
+/**
+ * @summary Save or update study notes for a SQL topic
+ */
+export const upsertSqlNote = async (sqlTopicId: number,
+    sqlNoteInput: SqlNoteInput, options?: RequestInit): Promise<SqlNote> => {
+
+  return customFetch<SqlNote>(getUpsertSqlNoteUrl(sqlTopicId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      sqlNoteInput,)
+  }
+);}
+
+
+
+
+export const getUpsertSqlNoteMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof upsertSqlNote>>, TError,{sqlTopicId: number;data: BodyType<SqlNoteInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof upsertSqlNote>>, TError,{sqlTopicId: number;data: BodyType<SqlNoteInput>}, TContext> => {
+
+const mutationKey = ['upsertSqlNote'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof upsertSqlNote>>, {sqlTopicId: number;data: BodyType<SqlNoteInput>}> = (props) => {
+          const {sqlTopicId,data} = props ?? {};
+
+          return  upsertSqlNote(sqlTopicId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpsertSqlNoteMutationResult = NonNullable<Awaited<ReturnType<typeof upsertSqlNote>>>
+    export type UpsertSqlNoteMutationBody = BodyType<SqlNoteInput>
+    export type UpsertSqlNoteMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Save or update study notes for a SQL topic
+ */
+export const useUpsertSqlNote = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof upsertSqlNote>>, TError,{sqlTopicId: number;data: BodyType<SqlNoteInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof upsertSqlNote>>,
+        TError,
+        {sqlTopicId: number;data: BodyType<SqlNoteInput>},
+        TContext
+      > => {
+      return useMutation(getUpsertSqlNoteMutationOptions(options));
+    }
 
 export const getUpdateSqlProblemUrl = (id: number,) => {
 

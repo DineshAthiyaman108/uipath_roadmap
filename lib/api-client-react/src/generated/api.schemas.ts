@@ -89,6 +89,40 @@ export interface ProgressSummary {
   streakDays: number;
 }
 
+export interface PracticeProject {
+  id: number;
+  title: string;
+  description: string;
+  objectives: string;
+  /** mini | capstone | major */
+  projectType: string;
+  phase: string;
+  /** @nullable */
+  topicId?: number | null;
+  completed: boolean;
+  orderIndex: number;
+  createdAt: string;
+}
+
+export interface PracticeProjectUpdate {
+  completed?: boolean;
+}
+
+export interface SqlNote {
+  id: number;
+  sqlTopicId: number;
+  content: string;
+  updatedAt: string;
+}
+
+export interface SqlNoteInput {
+  content: string;
+}
+
+export interface SqlTopicUpdate {
+  learned?: boolean;
+}
+
 export interface SqlProblem {
   id: number;
   sqlTopicId: number;
@@ -109,6 +143,7 @@ export interface SqlTopicWithProblems {
   description?: string | null;
   level: string;
   orderIndex: number;
+  learned: boolean;
   createdAt: string;
   problems: SqlProblem[];
 }

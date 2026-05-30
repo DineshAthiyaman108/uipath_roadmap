@@ -4,6 +4,7 @@ import {
   Map, 
   Clock, 
   BookOpen,
+  FlaskConical,
   Bot,
   Library,
   Database
@@ -17,6 +18,7 @@ export function Sidebar() {
     { href: "/roadmap", label: "Roadmap", icon: Map },
     { href: "/study-log", label: "Study Log", icon: Clock },
     { href: "/notes", label: "Notes", icon: BookOpen },
+    { href: "/practice", label: "Practice", icon: FlaskConical },
     { href: "/references", label: "References", icon: Library },
     { href: "/sql", label: "SQL Practice", icon: Database },
   ];

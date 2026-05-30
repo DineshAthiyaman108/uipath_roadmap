@@ -179,6 +179,49 @@ export const UpsertNoteResponse = zod.object({
 
 
 /**
+ * @summary List all practice projects
+ */
+export const ListPracticeProjectsResponseItem = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "objectives": zod.string(),
+  "projectType": zod.string().describe('mini | capstone | major'),
+  "phase": zod.string(),
+  "topicId": zod.number().nullish(),
+  "completed": zod.boolean(),
+  "orderIndex": zod.number(),
+  "createdAt": zod.coerce.date()
+})
+export const ListPracticeProjectsResponse = zod.array(ListPracticeProjectsResponseItem)
+
+
+/**
+ * @summary Update a practice project (mark complete)
+ */
+export const UpdatePracticeProjectParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdatePracticeProjectBody = zod.object({
+  "completed": zod.boolean().optional()
+})
+
+export const UpdatePracticeProjectResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "objectives": zod.string(),
+  "projectType": zod.string().describe('mini | capstone | major'),
+  "phase": zod.string(),
+  "topicId": zod.number().nullish(),
+  "completed": zod.boolean(),
+  "orderIndex": zod.number(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
  * @summary List all SQL topics with their problems
  */
 export const ListSqlTopicsResponseItem = zod.object({
@@ -187,6 +230,7 @@ export const ListSqlTopicsResponseItem = zod.object({
   "description": zod.string().nullish(),
   "level": zod.string(),
   "orderIndex": zod.number(),
+  "learned": zod.boolean(),
   "createdAt": zod.coerce.date(),
   "problems": zod.array(zod.object({
   "id": zod.number(),
@@ -200,6 +244,72 @@ export const ListSqlTopicsResponseItem = zod.object({
 }))
 })
 export const ListSqlTopicsResponse = zod.array(ListSqlTopicsResponseItem)
+
+
+/**
+ * @summary Update a SQL topic (mark learned)
+ */
+export const UpdateSqlTopicParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateSqlTopicBody = zod.object({
+  "learned": zod.boolean().optional()
+})
+
+export const UpdateSqlTopicResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "description": zod.string().nullish(),
+  "level": zod.string(),
+  "orderIndex": zod.number(),
+  "learned": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "problems": zod.array(zod.object({
+  "id": zod.number(),
+  "sqlTopicId": zod.number(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "difficulty": zod.string().describe('Easy, Medium, Hard'),
+  "hint": zod.string().nullish(),
+  "solved": zod.boolean(),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Get study notes for a SQL topic
+ */
+export const GetSqlNoteParams = zod.object({
+  "sqlTopicId": zod.coerce.number()
+})
+
+export const GetSqlNoteResponse = zod.object({
+  "id": zod.number(),
+  "sqlTopicId": zod.number(),
+  "content": zod.string(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Save or update study notes for a SQL topic
+ */
+export const UpsertSqlNoteParams = zod.object({
+  "sqlTopicId": zod.coerce.number()
+})
+
+export const UpsertSqlNoteBody = zod.object({
+  "content": zod.string()
+})
+
+export const UpsertSqlNoteResponse = zod.object({
+  "id": zod.number(),
+  "sqlTopicId": zod.number(),
+  "content": zod.string(),
+  "updatedAt": zod.coerce.date()
+})
 
 
 /**

@@ -21,6 +21,8 @@ tags:
     description: SQL learning topics
   - name: sql-problems
     description: SQL practice problems
+  - name: practice-projects
+    description: UiPath practice projects
 
 paths:
   /healthz:
@@ -227,6 +229,48 @@ paths:
               schema:
                 $ref: "#/components/schemas/Note"
 
+  /practice-projects:
+    get:
+      operationId: listPracticeProjects
+      tags: [practice-projects]
+      summary: List all practice projects
+      responses:
+        "200":
+          description: List of practice projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PracticeProject"
+
+  /practice-projects/{id}:
+    patch:
+      operationId: updatePracticeProject
+      tags: [practice-projects]
+      summary: Update a practice project (mark complete)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PracticeProjectUpdate"
+      responses:
+        "200":
+          description: Updated project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PracticeProject"
+        "404":
+          description: Not found
+
   /sql-topics:
     get:
       operationId: listSqlTopics
@@ -241,6 +285,77 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/SqlTopicWithProblems"
+
+  /sql-topics/{id}:
+    patch:
+      operationId: updateSqlTopic
+      tags: [sql-topics]
+      summary: Update a SQL topic (mark learned)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SqlTopicUpdate"
+      responses:
+        "200":
+          description: Updated SQL topic
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SqlTopicWithProblems"
+        "404":
+          description: Not found
+
+  /sql-notes/{sqlTopicId}:
+    get:
+      operationId: getSqlNote
+      tags: [sql-topics]
+      summary: Get study notes for a SQL topic
+      parameters:
+        - name: sqlTopicId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: SQL note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SqlNote"
+        "404":
+          description: Not found
+    put:
+      operationId: upsertSqlNote
+      tags: [sql-topics]
+      summary: Save or update study notes for a SQL topic
+      parameters:
+        - name: sqlTopicId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SqlNoteInput"
+      responses:
+        "200":
+          description: Saved note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SqlNote"
 
   /sql-problems/{id}:
     patch:
@@ -452,9 +567,69 @@ components:
         percent:
           type: number
 
+    PracticeProject:
+      type: object
+      required: [id, title, description, objectives, projectType, phase, completed, orderIndex, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        objectives:
+          type: string
+        projectType:
+          type: string
+          description: "mini | capstone | major"
+        phase:
+          type: string
+        topicId:
+          type: ["integer", "null"]
+        completed:
+          type: boolean
+        orderIndex:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    PracticeProjectUpdate:
+      type: object
+      properties:
+        completed:
+          type: boolean
+
+    SqlNote:
+      type: object
+      required: [id, sqlTopicId, content, updatedAt]
+      properties:
+        id:
+          type: integer
+        sqlTopicId:
+          type: integer
+        content:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+
+    SqlNoteInput:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+
+    SqlTopicUpdate:
+      type: object
+      properties:
+        learned:
+          type: boolean
+
     SqlTopicWithProblems:
       type: object
-      required: [id, title, level, orderIndex, createdAt, problems]
+      required: [id, title, level, orderIndex, learned, createdAt, problems]
       properties:
         id:
           type: integer
@@ -466,6 +641,8 @@ components:
           type: string
         orderIndex:
           type: integer
+        learned:
+          type: boolean
         createdAt:
           type: string
           format: date-time

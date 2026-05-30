@@ -7,6 +7,7 @@ import Dashboard from "@/pages/dashboard";
 import Roadmap from "@/pages/roadmap";
 import StudyLog from "@/pages/study-log";
 import Notes from "@/pages/notes";
+import Practice from "@/pages/practice";
 import References from "@/pages/references";
 import SqlTracker from "@/pages/sql-tracker";
 import NotFound from "@/pages/not-found";
@@ -30,6 +31,7 @@ export default function App() {
               <Route path="/roadmap" component={Roadmap} />
               <Route path="/study-log" component={StudyLog} />
               <Route path="/notes" component={Notes} />
+              <Route path="/practice" component={Practice} />
               <Route path="/references" component={References} />
               <Route path="/sql" component={SqlTracker} />
               <Route component={NotFound} />
